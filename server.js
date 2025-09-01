@@ -28,29 +28,30 @@ db.serialize(() => {
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
 
-  // Create sync data table
-  db.run(`CREATE TABLE IF NOT EXISTS sync_data (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    license_key TEXT NOT NULL,
-    device_id TEXT NOT NULL,
-    data TEXT NOT NULL,
-    last_sync DATETIME NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(license_key, device_id)
-  )`);
+    // Function to generate a new license key
+  function generateLicenseKey() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let key = 'BATCH-';
+    for (let i = 0; i < 4; i++) key += chars.charAt(Math.floor(Math.random() * chars.length));
+    key += '-';
+    for (let i = 0; i < 4; i++) key += chars.charAt(Math.floor(Math.random() * chars.length));
+    key += '-';
+    for (let i = 0; i < 3; i++) key += chars.charAt(Math.floor(Math.random() * chars.length));
+    return key;
+  }
 
-  // Insert some demo license keys for testing
-  const demoLicenses = [
-    'BATCH-DEMO-2024-DEV',
-    'BATCH-TEST-2024-001', 
-    'BATCH-DEMO-2024-001'
-  ];
+  // API to generate new license
+  app.get('/api/generate-license', (req, res) => {
+    const newKey = generateLicenseKey();
 
-  demoLicenses.forEach(licenseKey => {
-    // Create base license record without device info
-    db.run(`INSERT OR IGNORE INTO licenses (license_key, status) VALUES (?, 'active')`, [licenseKey]);
+    db.run(`INSERT INTO licenses (license_key, status) VALUES (?, 'active')`, [newKey], function (err) {
+      if (err) {
+        console.error('❌ Error inserting new license:', err);
+        return res.status(500).json({ success: false, message: 'Failed to create license' });
+      }
+      res.json({ success: true, licenseKey: newKey });
+    });
   });
-});
 
 // Generate device-friendly name from device info
 function generateDeviceName(deviceInfo) {
