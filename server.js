@@ -41,9 +41,9 @@ db.serialize(() => {
 
   // Insert some demo license keys for testing
   const demoLicenses = [
-    'BATCH-DEMO-2024-001',
-    'BATCH-DEMO-2024-002', 
-    'BATCH-DEMO-2024-003'
+    'BATCH-DEMO-2024-DEV',
+    'BATCH-TEST-2024-001', 
+    'BATCH-DEMO-2024-001'
   ];
 
   demoLicenses.forEach(licenseKey => {
